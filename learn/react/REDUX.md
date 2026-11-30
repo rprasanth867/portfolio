@@ -78,37 +78,7 @@ Redux works by maintaining a single state tree. When an action is dispatched, Re
     * Redux doesn't "change" the state. Instead of modifying the existing object, the reducer returns a brand-new object.
     * Why? This allows for lightning-fast "shallow equality" checks. To see if the state changed, Redux just checks oldState === newState. If the reference is different, it knows the data has changed without having to crawl through every nested property.
 
-```javascript
-// Sample createStore method
 
-function createStore(reducer) {
-  // This is the private variable (the closure state)
-  let state;
-  let listeners = [];
-
-  // Method to see the state
-  function getState() {
-    return state;
-  }
-
-  // Method to change the state
-  function dispatch(action) {
-    state = reducer(state, action); // Update the private variable
-    listeners.forEach(l => l());    // Tell everyone it changed
-  }
-
-  // Method to listen for changes
-  function subscribe(listener) {
-    listeners.push(listener);
-  }
-
-  // Initialize the state
-  dispatch({ type: '@@INIT' });
-
-  // Return the methods, but NOT the 'state' variable itself
-  return { getState, dispatch, subscribe };
-}
-```
 
 > **☠️ Pitfall**  
 > Can redux state be updated without using dispatcher method ?  
@@ -182,55 +152,6 @@ Component A (`useSelector(state => state.posts)`): Sees that the `posts` array i
 Component B (`useSelector(state => state.user)`): Sees that the `user` object is a new reference. Re-renders.
 
 
-```javascript
-// Sample useSelector method
-
-import { useContext, useReducer, useEffect, useRef } from 'react';
-import { ReactReduxContext } from './context'; // React-Redux uses Context to pass the store
-
-function useSelector(selector) {
-  // 1. Get the store from Context
-  const { store } = useContext(ReactReduxContext);
-  
-  // 2. A "force update" mechanism to trigger re-renders
-  const [, forceUpdate] = useReducer((s) => s + 1, 0);
-
-  // 3. Keep track of the "last known value" to compare it later
-  const lastSelectedState = useRef();
-
-  // 4. Get the current value from the store
-  const selectedState = selector(store.getState());
-
-  // 5. The "Magic" Listener
-  useEffect(() => {
-    const checkForUpdates = () => {
-      const newSelectedState = selector(store.getState());
-
-      // SHALLOW EQUALITY CHECK:
-      // If the reference hasn't changed, do nothing!
-      if (newSelectedState === lastSelectedState.current) {
-        return;
-      }
-
-      // If it DID change, update our ref and force a re-render
-      lastSelectedState.current = newSelectedState;
-      forceUpdate();
-    };
-
-    // Subscribe to the store on mount
-    const unsubscribe = store.subscribe(checkForUpdates);
-
-    // Clean up on unmount
-    return unsubscribe;
-  }, [store, selector]);
-
-  // Update the ref after a render so the next check is accurate
-  lastSelectedState.current = selectedState;
-
-  return selectedState;
-}
-```
-
 ### Middlewares
 
 Middlewares are the most complex part of the "hood." They sit between the Dispatch and the Reducer.
@@ -238,3 +159,117 @@ Middlewares are the most complex part of the "hood." They sit between the Dispat
 When you dispatch an action, it actually travels through a chain of functions. This is how tools like Redux Thunk or Redux Logger work. They intercept the action, can delay it, log it, or even stop it entirely before it ever hits the reducer.
 
 Mathematically, a middleware chain looks like a series of composed functions:
+
+
+```javascript
+// complete implementation
+
+// createStore.ts
+export const createStore = (reducer) => {
+    let state = undefined;
+    const listeners = new Set; // subscribers
+
+    const getState = () => state;
+
+    const subscribe = (listener) => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+    };
+
+    const dispatch = (action) => {
+        state = reducer(state, action);
+        listeners.forEach(listener => listener());
+    };
+
+    // Initialize state
+    dispatch({ type: '@@INIT' });
+
+    return {
+        getState,
+        subscribe,
+        dispatch,
+    };
+};
+
+
+// reducer.ts
+const initialState = {
+    a: 0,
+    b: 0,
+}
+
+export const reducer = (state = initialState, action) => {
+    switch (action.type) {
+        case 'A': {
+            return {
+                ...state,
+                a: state.a + 1,
+            }
+        }
+        case 'B': {
+            return {
+                ...state,
+                b: state.b + 1,
+            }
+        }
+        default: {
+            return state;
+        }
+    }
+}
+
+
+
+// Provider.tsx
+const ReduxContext = createContext(null);
+
+export default Provider = ({ children, value }) => {
+    return (
+        <ReduxContext.Provider value={value}>
+            {children}
+        </ReduxContext.Provider>
+    )
+}
+
+
+
+// App.tsx
+const store = createStore(reducer);
+export default function App() {
+    return (
+        <Provider value={store}>
+            <Home />
+        </Provider>
+    )
+}
+
+
+// useSelector.ts
+export const useSelector = (selector) => {
+    const store = useContext(ReduxContext);
+    const oldState = useRef(selector(store.getState()));
+
+    if (!store) {
+        throw new Error('useSelector must be used within a Provider');
+    }
+
+    const [_, forceUpdate] = useState(0);
+
+    useEffect(() => {
+        const checkForUpdates = () => {
+            const newState = selector(store.getState());
+            if (newState !== oldState.current) {
+                oldState.current = newState;
+                forceUpdate(a => a + 1);
+            }
+        }
+
+        checkForUpdates();
+
+        const unsubscribe = store.subscribe(checkForUpdates);
+        return unsubscribe;
+    }, []);
+
+    return oldState.current;
+}
+```

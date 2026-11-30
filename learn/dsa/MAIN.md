@@ -39,3 +39,11 @@
 ### Maths formulas:
 * [Sum of arithmetic sequence](https://www.geeksforgeeks.org/maths/sum-of-arithmetic-sequence-formula/)
 
+
+### Practice more
+* Matrix rotation
+  * Approach: Transpose + Reverse
+  * [YouTube](https://www.youtube.com/watch?v=Z0R2u6gd3GU) | [Leetcode](https://leetcode.com/problems/rotate-image/)
+  * 
+* 
+

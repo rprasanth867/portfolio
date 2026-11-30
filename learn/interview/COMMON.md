@@ -154,9 +154,6 @@ It's a **three-tier multi-tenant platform** where control flows top-down and rea
 * **Infra & Delivery:** Docker, AWS (EC2, S3, CloudFront), and CI/CD pipelines supporting containerized deployments, static/media asset delivery, and environment management.
 
 
-
-
-
 ---
 
 ### Quick Interview Talking Points
@@ -164,4 +161,39 @@ It's a **three-tier multi-tenant platform** where control flows top-down and rea
 * **Why split DolphinCC, DolphinVC, and Sysadmin?** Separation of concerns: keeps high-frequency real-time agent UIs decoupled from administrative flow/user configuration and platform-wide tenant/infra operations.
 * **How data flows during an interaction:** Sysadmin ensures the tenant is active and provisioned → DolphinVC defines who is in which group, what permissions they have, and how calls/chats route → DolphinCC executes the live call/chat over real-time channels, assists the agent with Copilot, and surfaces reports/emotions.
 
-Would you like to practice answering specific interview questions—such as system design trade-offs, state/real-time synchronization challenges, or how you describe your ownership on these products?
+
+
+
+
+### Mentor Juniors
+- Don't too controlling (step-by-step how to write the code)
+- Empower them to build problem-solving skills
+- Strategy S.I.T.E
+- S - Scaffolding (Not handholding) (Not line by line instructions)
+- I - Psychological Safety (Make them to ask questions/issues they are facing)
+- T - Teaching How to think
+- E - Empathy & Patience
+- Code reviews as Teaching Moments
+- If he stuck at some point, I will teach him how to unblock themselves next time
+- Help him to where to refer documentation
+- Teach debugging strategies
+- Monitor application behaviour
+
+### Code reviews: (Technical rigor & Collaboration skills)
+- Code is reliable
+- performant
+- maintainable
+- Level1- Style & Formatting (Prefer automate)
+- Level2- Correctness & Logic (Edge cases, Security, Tests, Performance)
+- Level3 - Architecture & Design (Extensibility, Patterns, Coupling)
+- Explain the "why"
+- Praise good code
+
+
+
+
+
+
+
+
+

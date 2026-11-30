@@ -56,3 +56,38 @@ Instead, the browser builds the DOM tree bit-by-bit as the data arrives from the
 * **The "Blocking" Exception:** While the DOM construction is incremental, certain things can pause it. For example, when the parser encounters a `<script>` tag, it usually stops DOM construction until the script has been downloaded and executed. This is why developers often place scripts at the bottom of the page or use attributes like `defer` or `async` to keep the DOM construction flowing.
 
 In short, "incremental" means the browser works in a **continuous loop**: *Receive Data $\rightarrow$ Parse Tokens $\rightarrow$ Add Node to DOM $\rightarrow$ Update Display*, rather than waiting for the entire transmission to finish.
+
+
+
+
+
+### Message Channel
+- Send messages through a channel
+- it is used when you need a private, direct, bidirectional communication channel b/w 2 distinct context (like scripts, windows, iframes, web workers)
+```javascript
+// In the Main Page (The Matchmaker)
+const channel = new MessageChannel();
+const iframeA = document.getElementById('iframeA');
+const iframeB = document.getElementById('iframeB');
+
+// Transfer port1 to Iframe A and port2 to Iframe B
+iframeA.contentWindow.postMessage('init-port', '*', [channel.port1]);
+iframeB.contentWindow.postMessage('init-port', '*', [channel.port2]);
+
+// --- Inside Iframe A ---
+window.addEventListener('message', (event) => {
+  if (event.data === 'init-port') {
+    const myPort = event.ports[0];
+    
+    // Now Iframe A can talk directly to Iframe B!
+    myPort.postMessage('Hello from Iframe A!');
+  }
+});
+```
+
+
+
+
+
+
+
