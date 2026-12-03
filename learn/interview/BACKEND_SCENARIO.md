@@ -1,5 +1,4 @@
 ## Backend Scenario Questions
-- Describe the most complex, hard-to-reproduce bug or incident you’ve encountered across the stack. How did you identify the root cause, and what permanent guardrails did you put in place to prevent it from happening again?
 - Walk me through a situation where an application started slowing down under heavy load. How did you isolate whether the bottleneck was in the frontend (e.g., rendering, bundle size), network, application logic, or database query performance?
 - Tell me about a major technical decision you made—like choosing between a monolithic vs. microservices architecture, or SQL vs. NoSQL—that you later regretted or had to refactor. What changed, and what did you learn?
 - How do you approach refactoring a mission-critical legacy system while continuously shipping new features to users without introducing downtime or regressions?
@@ -29,7 +28,7 @@
 
 
 ## Question & Answers
-#### How do you catch and handle situations where a backend deployment changes response schemas, causing runtime errors on the frontend (e.g., `undefined is not a function` or broken UI layouts) for users who haven't refreshed their browser?
+### How do you catch and handle situations where a backend deployment changes response schemas, causing runtime errors on the frontend (e.g., `undefined is not a function` or broken UI layouts) for users who haven't refreshed their browser?
 
 - Stale client problem
 - Often happens in SPAs
@@ -39,9 +38,84 @@
 - Runtime schema validation (Zod / Joi)
 
 
+### Describe the most complex, hard-to-reproduce bug or incident you’ve encountered across the stack. How did you identify the root cause, and what permanent guardrails did you put in place to prevent it from happening again?
+
+One of the most challenging backend issues I encountered was related to inconsistent data being returned by our APIs because of a synchronization issue between MySQL and Redis.
+
+We had an application where frequently accessed data was cached in Redis to improve API response times. Occasionally, users were seeing outdated information even after the underlying data had been successfully updated in MySQL.
+
+The challenging part was that the issue was intermittent. It didn't happen with every request, and sometimes retrying the API returned the correct data.
+
+**How I investigated it:**
+
+Initially, I checked the API response, database records, and Redis cache independently. I noticed that MySQL contained the latest data, but Redis sometimes continued serving an older version.
+
+I then analyzed the request flow and logs around the update operation. I identified a race condition between database updates and cache updates.
+
+In certain scenarios, multiple requests were updating the same resource almost simultaneously. Because the database update and cache invalidation were not coordinated properly, an older request could overwrite the cache with stale data after a newer update had already completed.
+
+**How I fixed it:**
+
+I addressed the issue by improving the cache invalidation strategy and ensuring that database updates were completed before triggering cache-related operations.
+
+I also reviewed the cache key structure and TTL configuration to avoid unnecessary stale entries.
+
+**Permanent guardrails:**
+
+1. Added structured logging around database updates and cache invalidation to make similar issues easier to investigate.
+2. Improved error handling so cache failures would not silently affect data consistency.
+3. Introduced a consistent cache invalidation strategy for update operations.
+4. Added test cases covering concurrent update scenarios.
+5. Reviewed the affected APIs to identify similar caching patterns that could cause the same issue.
+
+**Impact:**
+
+This helped improve data consistency between MySQL and Redis, reduced the chances of stale responses, and made the system easier to debug and maintain.
+
+My biggest takeaway was that fixing the immediate bug is not enough. We also need to identify the underlying architectural weakness and introduce guardrails so that the same category of issue doesn't happen again.
 
 
 
+### How do you approach batch processing and logn running jobs with retries and idempotency?
+- design idempotency keys which are unique
+- identify the duplicates with idempotency key
+- retry failed jobs
+  - if failure is not because of job request, then retry
+  - if failure is becuase of request, don't retry
+  - keep retry count and max limit for retring
+- for long running jobs,
+  - break job into smaller steps
+  - retry or resume the failed step
+
+
+### How do you handle observability: logs, metrics and alerting for production support?
+- logs
+  - what happened
+  - where it happended
+  - structured logging
+  - correlation IDs across request flows per transaction
+  - include relevant identifiers (user/service/accound ids etc)
+- metrics
+  - actionable signals
+  - cache hit ratios
+  - latency percentiles
+  - error rates by endpoints/module
+  - message processing durations
+  - connection/session health
+- alert
+  - cross threholds
+  - severe failure
+  - service down
+  - suspecious activity
+
+
+### How do you define SQL schema
+- requirements
+- require connection to other tables?
+- transactions
+- primary key
+- foreign keys
+- indexing for filters & pagination
 
 
 
