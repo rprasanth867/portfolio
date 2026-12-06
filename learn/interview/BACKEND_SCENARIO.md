@@ -76,7 +76,7 @@ My biggest takeaway was that fixing the immediate bug is not enough. We also nee
 
 
 
-### How do you approach batch processing and logn running jobs with retries and idempotency?
+### How do you approach batch processing and long running jobs with retries and idempotency?
 - design idempotency keys which are unique
 - identify the duplicates with idempotency key
 - retry failed jobs

@@ -10,9 +10,6 @@
 - npm ls `<package>` shows from where it is installed
 
 
----
----
----
 
 
 |  | npm install | npm install --production (or) NODE_ENV=production | npm install --legacy-peer-deps | npm ci | npm ci --omit=dev (or) NODE_ENV=production |
@@ -21,9 +18,7 @@
 | devDependencies | ✅ | ❌ | ✅ | ✅ | ❌ |
 | peerDependencies | ✅ | ✅ | ✅ (Bypass conflicts) | ✅ | ✅ |
   
----
----
----
+
 
 | Behavior | npm install | npm ci |
 | --------------------- | ---------------------------------------------- | --------------------------------------------------------- |
@@ -33,11 +28,6 @@
 | Mismatch Handling | Syncs lockfile to match package rules | Fails with an error if package.json and lockfile disagree |
 | Installation Speed | Slower (calculates dependency tree) | Much faster (skips resolution step) |
   
-
----
----
----
-
 
 
 | Feature / Term | .mjs | .cjs | .js | es (Format Target) |
