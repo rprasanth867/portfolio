@@ -1,3 +1,63 @@
+## DBMS vs RDBMS
+DBMS (Database Management System) and RDBMS (Relational Database Management System) are software systems used to store, manage, retrieve, and manipulate data.
+
+| Feature | DBMS | RDBMS |
+|---|---|---|
+| Full form | Database Management System | Relational Database Management System |
+| Data storage | Different structures | Tables |
+| Relationships | Not necessarily supported | Supported between tables |
+| Primary key | Not mandatory | Used to uniquely identify records |
+| Foreign key | Not necessarily supported | Supported |
+| Data integrity | Depends on the system | Enforced through constraints |
+| Normalization | Not necessarily supported | Supports normalization |
+| Scalability | Depends on implementation | Depends on implementation |
+| Examples | Hierarchical DBMS, XML DB | MySQL, PostgreSQL, Oracle |
+
+
+## Primary key vs Foreign key
+| Feature | Primary Key | Foreign Key |
+|---|---|---|
+| Purpose | Uniquely identifies records | Establishes relationships |
+| Uniqueness | Must be unique | Duplicates allowed |
+| NULL values | Not allowed | Allowed unless restricted |
+| Number per table | One primary key constraint | Multiple foreign key constraints |
+| References | Does not need to reference another table | References a candidate key |
+| Main purpose | Entity identification | Referential integrity |
+
+
+## Constraints & their types
+- SQL constraints are rules applied to table columns to control the type of data that can be inserted, updated, or deleted.
+- We use constraints to maintain data integrity, accuracy, and consistency in a database.
+
+**Types**
+  - NOT NULL
+  - UNIQUE
+  - PRIMARY KEY
+  - FOREIGN KEY
+  - CHECK
+  - DEFAULT
+
+
+## SQL commands
+| Category | Full Form | Main Commands |
+|---|---|---|
+| DDL | Data Definition Language | CREATE, ALTER, DROP, TRUNCATE, RENAME |
+| DML | Data Manipulation Language | INSERT, UPDATE, DELETE |
+| DQL | Data Query Language | SELECT |
+| DCL | Data Control Language | GRANT, REVOKE |
+| TCL | Transaction Control Language | COMMIT, ROLLBACK, SAVEPOINT |
+
+
+## Aggregate functions
+- Aggregate functions in SQL are used to perform calculations on multiple rows and return a single result.
+- They are commonly used with GROUP BY to calculate results for each group of records.
+
+**Common Aggregate Functions**
+- COUNT()
+- SUM()
+- AVG()
+- MAX()
+- MIN()
 
 
 ## Indexing
@@ -81,6 +141,81 @@ LIMIT 10;
 | Suitable For | Small/medium datasets. | Large datasets. |
 | Performance | Large offsets can be slow. | Avoids large offset scans. |
 | Navigation | Supports jumping to a specific page. | Usually navigates sequentially. |
+
+
+
+## Normalization & its types
+- Normalization is the process of organizing data in database tables to reduce data redundancy and improve data integrity.
+- In simple terms, we divide large tables into smaller, related tables and establish relationships between them using primary keys and foreign keys.
+
+**Types**
+- 1NF
+- 2NF
+- 3NF
+- BCNF
+- 4NF
+- 5NF
+
+
+## Views
+- A View in SQL is a virtual table created using a SELECT query. It displays data from one or more existing tables without necessarily storing the actual data separately.
+- In simple terms, instead of writing the same complex SQL query repeatedly, we can create a view and reuse it whenever required.
+
+**Advantages**
+- Reusability
+- Security
+- Simplicity
+- Maintainability
+
+**Limitations**
+- Don't store actual data
+- Complex views may have performance overhead
+- Views depend on their underlying tables
+- Views do not automatically improve query performance
+
+
+## Triggers
+- A Trigger in SQL is a database object that automatically executes a predefined set of SQL statements when a specific event occurs on a table.
+- In simple terms, a trigger allows us to execute database logic automatically when someone performs an INSERT, UPDATE, or DELETE operation.
+
+| Trigger | When it executes |
+|---|---|
+| BEFORE INSERT | Before inserting a record |
+| AFTER INSERT | After inserting a record |
+| BEFORE UPDATE | Before updating a record |
+| AFTER UPDATE | After updating a record |
+| BEFORE DELETE | Before deleting a record |
+| AFTER DELETE | After deleting a record |
+
+| Keyword | Meaning | Available in |
+|---|---|---|
+| NEW | Represents the new row values | INSERT, UPDATE |
+| OLD | Represents the existing row values | UPDATE, DELETE |
+
+```sql
+CREATE TRIGGER after_employee_delete
+AFTER DELETE ON Employees
+FOR EACH ROW
+BEGIN
+    INSERT INTO Employee_Audit (
+        employee_id,
+        action
+    )
+    VALUES (
+        OLD.employee_id,
+        'DELETE'
+    );
+END;
+```
+
+
+
+
+
+
+
+
+
 
 
 
