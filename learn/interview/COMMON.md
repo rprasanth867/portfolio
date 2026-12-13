@@ -165,7 +165,7 @@ It's a **three-tier multi-tenant platform** where control flows top-down and rea
 
 
 
-### Mentor Juniors
+## Mentor Juniors
 - Don't too controlling (step-by-step how to write the code)
 - Empower them to build problem-solving skills
 - Strategy S.I.T.E
@@ -179,7 +179,7 @@ It's a **three-tier multi-tenant platform** where control flows top-down and rea
 - Teach debugging strategies
 - Monitor application behaviour
 
-### Code reviews: (Technical rigor & Collaboration skills)
+## Code reviews: (Technical rigor & Collaboration skills)
 - Code is reliable
 - performant
 - maintainable
@@ -191,7 +191,31 @@ It's a **three-tier multi-tenant platform** where control flows top-down and rea
 
 
 
+## Why did you choose MBA after graduation
+After completing my graduation, I considered different options for further studies. Considering my family's financial situation and the support available to me, pursuing an MBA at a college near my hometown was a practical decision.
 
+It allowed me to continue my education while managing my financial responsibilities and staying close to my family.
+
+So, I decided to pursue my MBA in 2019 and successfully completed it in 2021.
+
+
+
+## Career change from MBA
+After completing my MBA in 2021, I started exploring different career opportunities. Over time, I developed an interest in the IT industry, particularly in software development.
+
+I was interested in understanding how applications are built and how technology solves real-world problems. So, I decided to transition into the software industry.
+
+I joined NxtWave to learn full-stack development, where I gained practical knowledge of frontend, backend, and database technologies.
+
+After completing my training, I got an opportunity to start my career as a software developer. Since then, I've been continuously learning, improving my technical skills, and gaining experience in the software industry.
+
+
+
+## Why didn't you continue in the MBA field?
+- During my learning journey, I realized that my interests were more aligned with technology and problem-solving.
+- I wanted to build something rather than limit myself to a particular business domain.
+- Software development offered me opportunities to learn continuously and work on challenging problems.
+- That's why I decided to transition into IT.
 
 
 

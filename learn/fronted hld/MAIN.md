@@ -52,6 +52,7 @@ Dive into Project Manager perspective
 - Mobile/Desktop
 - Responsive/Adaptive
 - Internet speed/Location
+- Configurable interface
 - Accessibility
 - Asset optimization (CSS, JS, Images, etc)
 - Performance (FCP, LCP, Web Vitals)
@@ -63,10 +64,12 @@ Dive into Project Manager perspective
 - Logging & Monitoring
 - A/B testing
 - Testing (Unit, E2E, BDD, Integration, etc)
-- Internationalization (i18n)
+- Internationalization (timezones)
+- Localization (i18n)
 - Versioning
 - PWA
 - CI/CD
+- Compatibility (different browsers)
 
 
 **Tech Choices**

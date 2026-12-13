@@ -106,11 +106,100 @@ var squre4 = square(4);
 - A function will remember its **lexical environment**
 - Closure is formed only when it needs its **lexical environment**
 - Closure only stores the data which are needed from its **lexical environment**
-- 
 
 
 
+## Call, Apply & Bind
+```javascript
+const details1 = {
+    firstName: "Prasanth",
+    lastName: "Rudrakshula",
+    city: "Bangalore",
+    printDetails: function(param1, param2) {
+        console.log(this.firstName + " " + this.lastName + " from " + this.city);
+        console.log("Param1:", param1, ", Param2:", param2);
+    }
+};
 
+const details2 = {
+    firstName: "Sachin",
+    lastName: "Tendulkar"
+}
+
+details1.printDetails("arg1", "arg2"); // Prasanth Rudrakshula from Bangalore
+
+// call method (function borrowing)
+// this inside a function refers to passed object
+details1.printDetails.call(details2, "arg1", "arg2");       // Sachin Tendulkar from undefined
+
+
+// apply method
+// we should pass arguments in array list
+details1.printDetails.apply(details2, ["arg1", "arg2"]);    // Sachin Tendulkar from undefined
+
+
+// bind method
+// it binds an object and returns the copy of the method
+const printDetails2 = details1.printDetails.bind(details2, "arg1", "arg2");
+printDetails2();    // Sachin Tendulkar from undefined
+```
+
+
+
+## `this` keyword
+```javascript
+// this in global space
+console.log(this) // globalObject
+
+// this inside a function
+// if the value of this keyword is undefined or null,
+// this keyword will be replaced with globalObject
+// only in non strict mode 
+function x() {
+   console.log(this); // globalObject (this substitution)
+}
+
+// this in strict mode
+"use strict";
+function x2() {
+       console.log(this); // undefined (no substitution)
+}
+
+// this value depends on how function is called (window)
+"use strict";
+x(); // undefined
+window.x(); // globalObject
+
+
+// this inside object's method
+const obj = {
+    a: 10,
+    x: function() {
+        console.log(this);  // obj
+    }
+}
+
+
+// call, apply, bind methods
+// pass an object that will be refered as this
+
+
+// this inside arrow function
+// this points to its enclosed lexical environment
+const x3 = () => {
+    console.log(this) // globalObject
+}
+const obj2 = {
+    a: 10,
+    x: function() {
+        const y = () => {
+            console.log(this);  // obj2        
+        }
+        y();
+    }
+}
+
+```
 
 
 
