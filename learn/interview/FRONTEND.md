@@ -41,3 +41,156 @@ I would design the frontend using a feature-based architecture with clear separa
 
 
 
+## CORS
+CORS (Cross-Origin Resource Sharing) is a browser security mechanism that controls whether a web application running on one origin can access resources from another origin.
+
+CORS is a browser-enforced security mechanism. The server may successfully process a request, but the browser can still prevent frontend JavaScript from reading its response.
+
+```
+// Simple request (No preflight)
+Frontend
+   |
+   | GET /users
+   |
+   v
+Backend
+   |
+   | Access-Control-Allow-Origin
+   |
+   v
+Browser checks CORS headers
+   |
+   v
+JavaScript can access response
+
+
+
+
+// Preflight request
+Frontend
+   |
+   | OPTIONS (Preflight)
+   v
+Backend
+   |
+   | CORS permission headers
+   v
+Browser validates permission
+   |
+   | If allowed
+   v
+Actual PUT request
+   |
+   v
+Backend response
+```
+
+**Can a browser show a CORS error when the actual issue is not CORS?**
+- Yes. A CORS error doesn't always mean the CORS configuration itself is incorrect.
+- For example, the backend might return a 500, 401, or 502 response without the required CORS headers.
+- In that case, the browser blocks JavaScript from accessing the response and reports a CORS error.
+- Similar situations can happen with reverse proxies, redirects, and network failures.
+- I would check the Network tab, response headers, HTTP status codes, and backend logs to identify the root cause
+
+
+
+
+
+
+## How do you optimise your react application?
+
+- First, I identify performance bottlenecks instead of optimising everything unnecessarily.
+- I focus on reducing unnecessary re-renders, optimising component rendering, reducing bundle size, and improving network performance.
+- I use the following techniques:
+
+**1. Prevent unnecessary re-renders**
+
+- `React.memo()` – Prevents re-rendering when props haven't changed.
+- `useMemo()` – Memoizes expensive calculations.
+- `useCallback()` – Memoizes function references.
+- Keep state as close as possible to the components that need it.
+
+**2. Optimise component rendering**
+
+- Avoid unnecessary state updates.
+- Avoid creating unnecessary objects and functions during rendering when their references matter.
+- Use proper keys when rendering lists.
+- Split large components into smaller components.
+
+**3. Optimise bundle size**
+
+- Use lazy loading with `React.lazy()` and `Suspense`.
+- Implement code splitting using dynamic imports.
+- Remove unused dependencies.
+- Use tree shaking.
+- Analyse bundle size and avoid importing entire libraries unnecessarily.
+
+**4. Optimise large lists**
+
+- Use list virtualization libraries such as `react-window`.
+- Render only visible items instead of rendering thousands of elements at once.
+
+**5. Optimise API and network calls**
+
+- Implement debouncing for search inputs.
+- Avoid duplicate API calls.
+- Cache API responses where appropriate.
+- Implement pagination or infinite scrolling.
+- Avoid unnecessary API requests.
+
+**6. Optimise assets**
+
+- Compress and resize images.
+- Use modern formats such as WebP or AVIF.
+- Implement lazy loading for images.
+- Use CDN for static assets.
+
+
+
+
+
+
+
+## How do you analyze your react application performance?
+
+I follow a systematic approach to identify performance bottlenecks.
+
+**1. React Developer Tools – Profiler**
+
+- I use React DevTools Profiler to record component rendering.
+- Identify which components are rendering.
+- Check how frequently components render.
+- Analyse the render duration.
+- Identify unnecessary re-renders and optimise those components.
+
+**2. Chrome DevTools – Performance tab**
+
+- I record application interactions using the Performance tab.
+- Analyse JavaScript execution time.
+- Identify long-running tasks.
+- Check scripting, rendering, layout and painting time.
+- Identify main-thread blocking issues.
+
+**3. Chrome DevTools – Network tab**
+
+- Analyse API response times.
+- Identify unnecessary network requests.
+- Check resource loading time.
+- Identify large JS, CSS and image files.
+- Check caching and compression.
+
+**4. Lighthouse**
+
+- I use Lighthouse to analyse overall application performance.
+- Check Core Web Vitals.
+- Identify performance improvement opportunities.
+- Analyse metrics such as LCP, CLS and INP.
+
+**5. Bundle analyser**
+
+- I use tools like `webpack-bundle-analyzer` to analyse bundle size.
+- Identify large dependencies.
+- Find duplicate packages.
+- Identify opportunities for code splitting and tree shaking.
+
+
