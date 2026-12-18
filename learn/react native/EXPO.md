@@ -14,16 +14,10 @@
   - Build, submit, and update your app
   - Set up automation around all of these processes
   - Collaborate with your team
-- Solves a set of problems that require physical resources, such as application servers and CDNs for serving over-the-air updates and physical servers for running builds
+- Solves a set of problems that require physical resources, such as application servers and CDNs for serving over-the-air (OTA) updates and physical servers for running builds
 - It also offers you to run these services on your own infrastructure
 
-## Expo GO
-- Fastest way to get started with React Native
-- A limited playground and not useful for building production-grade projects
 
-## Development builds
-- A debug build of your app that contains `expo-dev-client` library
-- Provides a more flexible, reliable, and complete development environment than Expo Go
 
 ## Continuous Native Generation (CNG)
 - Continuous Native Generation (CNG) is a process for building an Expo app where your native projects are generated on-demand from your app.json and package.json, similar to how your node_modules are generated from your package.json
@@ -53,7 +47,6 @@ Open your terminal in your project directory, install the EAS CLI globally, and 
 ```bash
 npm install -g eas-cli
 eas login
-
 ```
 
 To verify that you are logged in, run `eas whoami`.
@@ -64,7 +57,6 @@ Initialize EAS in your project directory:
 
 ```bash
 eas build:configure
-
 ```
 
 This creates an `eas.json` file in your root folder. Open `eas.json` and add a preview profile configured for an **APK** (the default profile builds an `.aab` file for the Google Play Store):
@@ -84,7 +76,6 @@ This creates an `eas.json` file in your root folder. Open `eas.json` and add a p
     "production": {}
   }
 }
-
 ```
 
 To verify if `eas.json` is configured properly, ensure `"buildType": "apk"` is nested under `preview.android`.
@@ -95,7 +86,6 @@ Start the build using the `preview` profile you just created:
 
 ```bash
 eas build -p android --profile preview
-
 ```
 
 Select **Yes** if prompted to generate an Android Keystore automatically. The build will run on Expo's cloud servers.
@@ -150,7 +140,6 @@ Run the prebuild command to create the native `/android` folder from your Expo c
 
 ```bash
 npx expo prebuild
-
 ```
 
 
@@ -160,7 +149,6 @@ Navigate into the generated `android` folder and build the release APK using the
 ```bash
 cd android
 ./gradlew assembleRelease
-
 ```
 
 *(On Windows Command Prompt, run `gradlew assembleRelease` without `./`)*
@@ -179,7 +167,182 @@ Connect your Android device to your computer via USB (with **USB Debugging** ena
 
 ```bash
 adb install path/to/your-app.apk
-
 ```
 
 To verify success, launch the app directly from your phone's home screen.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## 1. Development Environments
+
+Development environments are the ways you run and test an Expo / React Native app while developing it.
+
+### Expo Go
+- A ready-made Expo mobile app that runs your project.
+- Includes a predefined set of native libraries.
+- A limited playground and not useful for building production-grade projects
+- No custom native build is needed to get started.
+- Cannot load arbitrary custom native code.
+- Best for learning, demos, and simple prototypes.
+
+**Start:**
+```bash
+npx expo start --go
+```
+
+
+### Development Build (Development Client)
+- A custom native app built for your project.
+- Includes `expo-dev-client` and the native modules your app needs.
+- Provides a more flexible, reliable, and complete development environment than Expo Go
+- Supports custom native libraries and native configuration.
+- Connects to Metro during development and supports Fast Refresh.
+- Best for professional apps and projects that need native functionality.
+
+**Install and start:**
+```bash
+npx expo install expo-dev-client
+npx expo start --dev-client
+```
+
+Build locally when needed:
+```bash
+npx expo run:android
+npx expo run:ios
+```
+
+
+### Expo Web
+- Runs supported parts of your React Native app in a web browser.
+- Uses React Native Web to render components for the browser.
+- Some native modules are not available on web.
+
+**Start:**
+```bash
+npx expo start --web
+```
+
+### Expo Snack
+- Browser-based environment for writing and trying React Native code.
+- Useful for quick experiments, examples, and sharing small demos.
+- Has limitations compared with a full local project, especially for custom native code.
+
+Website: https://snack.expo.dev/
+
+
+## 2. Build & Release Types
+
+Build types describe the native app binary created for a particular purpose.
+
+### Development Build
+- A custom app containing the development client.
+- Used by developers during day-to-day development.
+- Connects to Metro for JavaScript updates and debugging.
+- Can include custom native modules.
+
+### Preview Build
+- A standalone app intended for internal testing.
+- Can be shared with QA, testers, or stakeholders.
+- Does not need Metro to run.
+- Often configured for internal distribution.
+
+### Production Build
+- The release version intended for end users.
+- Configured for production services and settings.
+- Does not need Metro to run.
+- Built for distribution through app stores or other release channels.
+
+
+## 3. EAS Build
+
+**EAS Build** is Expo's cloud build service. It creates Android and iOS binaries using the build profile you select.
+
+Example `eas.json`:
+```json
+{
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal"
+    },
+    "preview": {
+      "distribution": "internal"
+    },
+    "production": {}
+  }
+}
+```
+
+Build commands:
+```bash
+eas build --profile development --platform android
+eas build --profile preview --platform android
+eas build --profile production --platform android
+```
+
+
+
+## 4. Quick Comparison
+
+| Option | Main purpose | Needs Metro at runtime? |
+|---|---|---|
+| Expo Go | Learning and simple prototypes | Yes, during local development |
+| Development Build | Developing an app with custom native capabilities | Yes, during local development |
+| Expo Web | Running supported app code in a browser | Yes, during local development |
+| Expo Snack | Quick online experiments | Snack manages the environment |
+| Preview Build | Internal testing | No |
+| Production Build | End-user release | No |
+
+
+## 5. Important Commands
+
+| Command | Purpose |
+|---|---|
+| `npx expo start` | Starts the Metro development server |
+| `npx expo start --go` | Targets Expo Go |
+| `npx expo start --dev-client` | Targets a Development Build |
+| `npx expo start --web` | Starts the web version |
+| `npx expo install expo-dev-client` | Adds the development client |
+| `npx expo run:android` | Builds and runs Android locally |
+| `npx expo run:ios` | Builds and runs iOS locally |
+| `eas build --profile development` | Creates a Development Build |
+| `eas build --profile preview` | Creates a Preview Build |
+| `eas build --profile production` | Creates a Production Build |
+
+
+## 6. Key Points to Remember
+
+- `npx expo start` starts Metro; it does not itself build a native app.
+- Expo CLI normally targets Expo Go when `expo-dev-client` is absent, and a Development Build when it is installed. Use `--go` or `--dev-client` to choose explicitly.
+- Expo Go is a prebuilt app with a fixed set of native modules.
+- A Development Build is your own native app with the development client and your project's native dependencies.
+- Preview and Production builds are standalone binaries; they do not need Metro to run.
+- EAS Build is the build service; Development, Preview, and Production are build profiles.
+- Changes to JavaScript usually do not require a new native build. Changes to native dependencies or native configuration usually do.
+
+## Official Documentation
+
+- https://docs.expo.dev/develop/development-builds/introduction/
+- https://docs.expo.dev/build/introduction/
+- https://docs.expo.dev/more/expo-cli/

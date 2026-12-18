@@ -1,3 +1,8 @@
+## Resources
+- How Databases work -- [Youtube](https://youtu.be/bB7YAWPiJR4?si=kqWL9MXIYm4SpxkO)
+
+
+
 ## DBMS vs RDBMS
 DBMS (Database Management System) and RDBMS (Relational Database Management System) are software systems used to store, manage, retrieve, and manipulate data.
 

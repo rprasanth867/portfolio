@@ -119,8 +119,6 @@ Core components are built-in components
 
 ### ActivityIndicator
 
-### Image
-
 ### Alert
 
 ### Linking
