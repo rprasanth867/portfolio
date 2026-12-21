@@ -3,6 +3,7 @@
 import React from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import rehypeHighlight from "rehype-highlight";
 import rehypeRaw from "rehype-raw";
 import rehypeSlug from "rehype-slug";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
@@ -163,10 +164,11 @@ const components = {
       {children}
     </blockquote>
   ),
-  code: ({ children, ...props }: React.HTMLAttributes<HTMLElement>) => (
+  code: ({ children, className, ...props }: React.HTMLAttributes<HTMLElement>) => (
     <code
       {...props}
-      style={{
+      className={className}
+      style={className ? undefined : {
         fontFamily: "var(--font-mono), monospace",
         fontSize: "0.9em",
         background: "var(--surface)",
@@ -364,7 +366,20 @@ export function MarkdownRenderer({ content, className = "" }: MarkdownRendererPr
       <Markdown
         components={components}
         remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeRaw, rehypeSlug, rehypeAutolinkHeadings]}
+        rehypePlugins={[
+          rehypeRaw,
+          rehypeSlug,
+          rehypeAutolinkHeadings,
+          [rehypeHighlight, {
+            aliases: {
+              JavaScript: "javascript",
+              Javascript: "javascript",
+              Python: "python",
+              TypeScript: "typescript",
+              Typescript: "typescript",
+            },
+          }],
+        ]}
       >
         {content}
       </Markdown>
