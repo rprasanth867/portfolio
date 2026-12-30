@@ -27,8 +27,8 @@
 
 
 
-## Question & Answers
-### How do you catch and handle situations where a backend deployment changes response schemas, causing runtime errors on the frontend (e.g., `undefined is not a function` or broken UI layouts) for users who haven't refreshed their browser?
+# Question & Answers
+## How do you catch and handle situations where a backend deployment changes response schemas, causing runtime errors on the frontend (e.g., `undefined is not a function` or broken UI layouts) for users who haven't refreshed their browser?
 
 - Stale client problem
 - Often happens in SPAs
@@ -38,7 +38,7 @@
 - Runtime schema validation (Zod / Joi)
 
 
-### Describe the most complex, hard-to-reproduce bug or incident you’ve encountered across the stack. How did you identify the root cause, and what permanent guardrails did you put in place to prevent it from happening again?
+## Describe the most complex, hard-to-reproduce bug or incident you’ve encountered across the stack. How did you identify the root cause, and what permanent guardrails did you put in place to prevent it from happening again?
 
 One of the most challenging backend issues I encountered was related to inconsistent data being returned by our APIs because of a synchronization issue between MySQL and Redis.
 
@@ -76,7 +76,7 @@ My biggest takeaway was that fixing the immediate bug is not enough. We also nee
 
 
 
-### How do you approach batch processing and long running jobs with retries and idempotency?
+## How do you approach batch processing and long running jobs with retries and idempotency?
 - design idempotency keys which are unique
 - identify the duplicates with idempotency key
 - retry failed jobs
@@ -88,7 +88,7 @@ My biggest takeaway was that fixing the immediate bug is not enough. We also nee
   - retry or resume the failed step
 
 
-### How do you handle observability: logs, metrics and alerting for production support?
+## How do you handle observability: logs, metrics and alerting for production support?
 - logs
   - what happened
   - where it happended
@@ -109,13 +109,27 @@ My biggest takeaway was that fixing the immediate bug is not enough. We also nee
   - suspecious activity
 
 
-### How do you define SQL schema
+## How do you define SQL schema
 - requirements
 - require connection to other tables?
 - transactions
 - primary key
 - foreign keys
 - indexing for filters & pagination
+
+
+
+## What are the trade-offs of storing files directly in a SQL database versus storing them in object storage like Amazon S3?
+Although SQL databases support storing files using BLOB columns, it is generally not recommended for large files.
+
+The main reason is that databases are optimized for structured data, whereas object storage is specifically designed for storing and serving unstructured data.
+
+Storing large files in databases increases storage consumption, I/O operations, backup sizes, and recovery time. It can also affect the performance of normal database queries.
+
+Object storage like Amazon S3 provides better scalability, cost efficiency, independent storage management, and integration with CDNs.
+
+So, in production applications, I generally store actual files in S3 and maintain their metadata and storage references in a SQL database. This allows us to scale file storage and database operations independently
+
 
 
 

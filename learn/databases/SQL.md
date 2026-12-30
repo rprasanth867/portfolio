@@ -123,29 +123,255 @@ For an index on (department, city), the useful prefixes are:
 
 
 
+
+
+
+
+
+
 ## Pagination
-**Offset Pagination**
+
+Pagination divides a large dataset into smaller chunks and retrieves only the required records instead of fetching everything at once.
+
+There are two common approaches:
+
+### 1. Offset Pagination
+
+Uses `LIMIT` and `OFFSET` to skip a specific number of records and retrieve the next set.
+
+**SQL Example:**
 ```sql
 SELECT *
 FROM employees
 ORDER BY id
 LIMIT 10 OFFSET 0;
 ```
-**Cursor-Based Pagination**
+
+- `LIMIT 10`: Fetch 10 records.
+- `OFFSET 0`: Skip the first 0 records.
+
+**Formula:**
+```javascript
+const offset = (page - 1) * limit;
+```
+
+**Example:**
+
+| Page | Limit | Offset |
+|---|---:|---:|
+| 1 | 10 | 0 |
+| 2 | 10 | 10 |
+| 3 | 10 | 20 |
+| 4 | 10 | 30 |
+
+**Implementation:**
 ```sql
+-- Page 1
+SELECT *
+FROM employees
+ORDER BY id
+LIMIT 10 OFFSET 0;
+
+-- Page 2
+SELECT *
+FROM employees
+ORDER BY id
+LIMIT 10 OFFSET 10;
+```
+
+**Drawbacks:**
+
+1. Performance degrades with large offsets because the database needs to scan and skip preceding records.
+2. Data insertion or deletion between requests can cause duplicate or missing records across pages.
+3. Large offsets can become expensive for datasets containing millions of records.
+
+### 2. Cursor-Based Pagination
+
+Uses a specific record's value (cursor) as a reference point to retrieve the next set of records.
+
+Instead of skipping records, it retrieves records after or before the cursor.
+
+**SQL Example:**
+```sql
+-- First request
 SELECT id, name
 FROM employees
-WHERE id > 10  -- 10 is cursor
-ORDER BY id
+ORDER BY id ASC
+LIMIT 10;
+
+-- Next request (assuming last ID was 10)
+SELECT id, name
+FROM employees
+WHERE id > 10
+ORDER BY id ASC
 LIMIT 10;
 ```
+
+Here, `10` is the cursor value.
+
+**How it works:**
+
+| Request | Cursor | Condition | Records |
+|---|---:|---|---|
+| 1 | NULL | No condition | 1–10 |
+| 2 | 10 | id > 10 | 11–20 |
+| 3 | 20 | id > 20 | 21–30 |
+| 4 | 30 | id > 30 | 31–40 |
+
+**API Response Example:**
+```json
+{
+  "data": [
+    { "id": 11, "name": "John" },
+    { "id": 12, "name": "David" }
+  ],
+  "nextCursor": 12,
+  "hasNextPage": true
+}
+```
+
+The client sends `nextCursor` in the next API request.
+
+**Important: Fetching limit + 1 records**
+
+To determine whether another page exists without executing an additional COUNT query, fetch one extra record.
+
+```sql
+SELECT *
+FROM employees
+WHERE id > 10
+ORDER BY id ASC
+LIMIT 11;
+```
+
+If 11 records are returned, another page exists. Return only the first 10 records and use the 10th record's ID as the next cursor.
+
+### 3. Cursor Pagination with Multiple Columns
+
+When sorting by multiple columns, the cursor must contain enough information to uniquely identify the last record's position in the sorting order.
+
+For example, sorting employees by creation date and ID:
+
+```sql
+SELECT *
+FROM employees
+ORDER BY created_at DESC, id DESC
+LIMIT 10;
+```
+
+Suppose the last record of the first page is:
+
+```json
+{
+  "created_at": "2026-12-30 10:00:00",
+  "id": 101
+}
+```
+
+The next request should use both values:
+
+```sql
+SELECT *
+FROM employees
+WHERE
+    created_at < '2026-12-30 10:00:00'
+    OR (
+        created_at = '2026-12-30 10:00:00'
+        AND id < 101
+    )
+ORDER BY created_at DESC, id DESC
+LIMIT 10;
+```
+
+**Why do we need both columns?**
+
+- `created_at` determines the primary sorting order.
+- `id` acts as a unique tie-breaker when multiple records have the same timestamp.
+- Using only `id` in the WHERE condition may skip records when ID order does not match creation-date order.
+
+**General rule:**
+
+- Sorting by `id` → Use `id` as cursor.
+- Sorting by `created_at` → Use `created_at` and a unique tie-breaker (`id`).
+- Sorting by multiple columns → Include the sorting columns in the cursor condition.
+
+### 4. Previous Page Navigation
+
+Cursor pagination can support backward navigation as well.
+
+For descending order:
+
+```sql
+SELECT *
+FROM employees
+WHERE
+    created_at > ?
+    OR (created_at = ? AND id > ?)
+ORDER BY created_at ASC, id ASC
+LIMIT 10;
+```
+
+Reverse the returned records before sending them to the client to maintain the original descending order.
+
+The API can maintain both `nextCursor` and `previousCursor`.
+
+### 5. Performance Optimization and Indexing
+
+Indexes help the database locate records efficiently during pagination.
+
+**Offset Pagination:**
+```sql
+CREATE INDEX idx_employees_id
+ON employees(id);
+```
+
+**Cursor Pagination:**
+```sql
+CREATE INDEX idx_employees_created_id
+ON employees(created_at, id);
+```
+
+For composite cursor pagination, the index should generally follow the filtering and sorting columns.
+
+Note: Indexes improve lookup and ordering performance, but large OFFSET queries can still require scanning and discarding many records.
+
+### 6. Offset vs Cursor Pagination
+
 | Feature | Offset Pagination | Cursor-Based Pagination |
 |---|---|---|
 | Implementation | Uses `LIMIT` and `OFFSET`. | Uses a cursor value. |
 | Complexity | Simple to implement. | Slightly more complex. |
 | Suitable For | Small/medium datasets. | Large datasets. |
-| Performance | Large offsets can be slow. | Avoids large offset scans. |
+| Performance | Large offsets can be slow. | Avoids large offset scans with suitable indexes. |
 | Navigation | Supports jumping to a specific page. | Usually navigates sequentially. |
+| Data consistency | Inserts/deletes can cause duplicates or missing records. | More stable against inserts before the cursor. |
+| Total count | Commonly uses `COUNT(*)`. | Not required. |
+| Infinite scrolling | Less suitable. | Ideal. |
+| Random page access | Supported. | Not directly supported. |
+
+### 7. Real-World Use Cases
+
+**Offset Pagination:**
+- Admin dashboards.
+- Employee management.
+- Product management.
+- Reports and data tables.
+- Applications requiring page numbers.
+
+**Cursor Pagination:**
+- Social media feeds.
+- Chat messages.
+- Transaction history.
+- Activity logs.
+- Infinite scrolling.
+- Large datasets with frequent insertions.
+
+
+
+
+
+
+
 
 
 

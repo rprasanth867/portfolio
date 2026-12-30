@@ -44,11 +44,50 @@ var squre4 = square(4);
 
 
 
+
+## Function names
+```javascript
+// Function statement / function declaration
+function a() {  
+    console.log("This is function a");
+}
+
+// Function expression
+var b = function () {
+    console.log("This is function b");
+}
+
+// Anonymous function  
+// A function without a name is called "Anonymous function"
+
+
+// Named function expression
+var c = function xyz() {
+    console.log("This is function xyz");
+    xyz();
+}
+
+// Arrow function
+var d = () => {
+    console.log("This is arrow function");
+}
+
+// callback function
+function e(func) {
+    func();
+}
+e(function (){});
+```
+
+
+
+
 ## Hoisting
 - In the memory creation phase, JS allocate memory to the variables and its values are undefined initially. This is called hoisting
 - If logs the variable even before its initialzation, it prints `undefined`
 - For functions, it stores complete function code during hoisting
 - For arrow functions, JS treats them as normal variables not like functions
+- In case of function expression, it treats as variables
 
 
 
@@ -198,15 +237,100 @@ const obj2 = {
         y();
     }
 }
+```
 
+
+## JS Engine (V8 focused)
+- It is written in C++ to cnvert JS to machine code
+- It uses JIT (Just in time) compilation
+- JS is both intepreted and compiler language
+
+### How TurboFan compilation improves
+**Function inlining**
+```javascript
+// Before
+function square(n) {
+    return n * n;
+}
+
+function calculate(n) {
+    return square(n) + 10;
+}
+
+// After compilation
+function calculate(n) {
+    return n * n + 10;
+}
+```
+
+**Dead code elimination**
+```javascript
+function calculate() {
+    const a = 10;
+    const b = 20;
+    const unused = 100;
+
+    return a + b;
+}
+```
+
+**Constant folding**
+```javascript
+// Before
+function calculate() {
+    return 10 * 20 + 30;
+}
+
+// After
+function calculate() {
+    return 230;
+}
+```
+
+**Common subexpression elimination**
+```javascript
+// Before
+function calculate(a, b) {
+    const x = a * b;
+    const y = a * b;
+
+    return x + y;
+}
+
+// After
+function calculate(a, b) {
+    const x = a * b;
+
+    return x + x;
+}
+```
+
+**Loop-invariant code motion**
+```javascript
+// Before
+function calculate(arr) {
+    let result = 0;
+
+    for (let i = 0; i < arr.length; i++) {
+        result += arr[i] * (10 * 20);
+    }
+
+    return result;
+}
+
+// After
+function calculate(arr) {
+    let result = 0;
+    const multiplier = 200;
+
+    for (let i = 0; i < arr.length; i++) {
+        result += arr[i] * multiplier;
+    }
+
+    return result;
+}
 ```
 
 
 
 
-
-
-
-
-
-###
