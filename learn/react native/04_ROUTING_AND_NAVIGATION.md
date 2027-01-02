@@ -1,14 +1,5 @@
 
-## Routing
-
-### Slot
-- dynamic placeholder that renders the current active child route
-- provides navigation animations, headers or tab bars
-- renders the current screen as is without wrapping it in any pre-configured native navigator UI
-- persistent shared layout (ex: Sibebars, Headers)
-
-
-## Navigations
+## Navigation
 
 In React Native, navigation is usually divided into these main types when using libraries like React Navigation:
 
@@ -182,6 +173,12 @@ export default function App() {
 - React Navigation also provides Material-style tab navigators.
 
 ### Expo file-based routing
+
+#### Slot
+- dynamic placeholder that renders the current active child route
+- provides navigation animations, headers or tab bars
+- renders the current screen as is without wrapping it in any pre-configured native navigator UI
+- persistent shared layout (ex: Sibebars, Headers)
 
 ### Combination of Navigations
 - without expo
