@@ -245,6 +245,9 @@ const obj2 = {
 - It uses JIT (Just in time) compilation
 - JS is both intepreted and compiler language
 
+![JS Engine](../assets/js-engine.png)
+
+
 ### How TurboFan compilation improves
 **Function inlining**
 ```javascript

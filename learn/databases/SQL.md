@@ -19,6 +19,11 @@ DBMS (Database Management System) and RDBMS (Relational Database Management Syst
 | Examples | Hierarchical DBMS, XML DB | MySQL, PostgreSQL, Oracle |
 
 
+
+
+
+
+
 ## Primary key vs Foreign key
 | Feature | Primary Key | Foreign Key |
 |---|---|---|
@@ -28,6 +33,12 @@ DBMS (Database Management System) and RDBMS (Relational Database Management Syst
 | Number per table | One primary key constraint | Multiple foreign key constraints |
 | References | Does not need to reference another table | References a candidate key |
 | Main purpose | Entity identification | Referential integrity |
+
+
+
+
+
+
 
 
 ## Constraints & their types
@@ -43,6 +54,10 @@ DBMS (Database Management System) and RDBMS (Relational Database Management Syst
   - DEFAULT
 
 
+
+
+
+
 ## SQL commands
 | Category | Full Form | Main Commands |
 |---|---|---|
@@ -51,6 +66,11 @@ DBMS (Database Management System) and RDBMS (Relational Database Management Syst
 | DQL | Data Query Language | SELECT |
 | DCL | Data Control Language | GRANT, REVOKE |
 | TCL | Transaction Control Language | COMMIT, ROLLBACK, SAVEPOINT |
+
+
+
+
+
 
 
 ## Aggregate functions
@@ -63,6 +83,10 @@ DBMS (Database Management System) and RDBMS (Relational Database Management Syst
 - AVG()
 - MAX()
 - MIN()
+
+
+
+
 
 
 ## Indexing
